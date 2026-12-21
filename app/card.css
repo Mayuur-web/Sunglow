@@ -1031,6 +1031,220 @@
   animation-play-state: paused;
 }
 
+.feature-card {
+  --feature-rule: color-mix(in srgb, var(--text) 28%, transparent);
+  position: absolute;
+  inset: 0;
+}
+
+.feature-card__body {
+  position: absolute;
+  inset: 8cqw 8cqw var(--bottom-clear);
+  display: flex;
+  flex-direction: column;
+  gap: 4cqw;
+}
+
+.feature-lyrics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24em;
+  min-width: 0;
+  width: 100%;
+  font-size: calc(var(--size-scale) * min(var(--fit), 9cqh));
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.feature-lyrics__word {
+  opacity: 0.17;
+  transition: opacity 0.32s ease;
+}
+
+.feature-lyrics__word.is-lit {
+  opacity: 1;
+}
+
+.feature-lyrics__word.is-lit.is-soft,
+.subtitles__captions .is-lit.is-soft {
+  opacity: 0.48;
+}
+
+.vinyl {
+  background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--text) 11%, transparent), transparent 66%);
+}
+
+.vinyl__eyebrow,
+.subtitles__eyebrow,
+.postcard__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 2.6cqw/1.1 var(--font-mono), monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.vinyl__eyebrow {
+  padding-bottom: 2.5cqw;
+  border-bottom: 1px solid var(--feature-rule);
+}
+
+.vinyl__layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  min-height: 0;
+  text-align: center;
+}
+
+.vinyl__disc {
+  width: min(49cqw, 37cqh);
+  max-height: 52%;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 1.2cqw 2cqw rgba(20, 18, 16, 0.28));
+  animation: vinylSpin var(--spin-duration) linear infinite paused;
+}
+
+.vinyl__disc.is-spinning {
+  animation-play-state: running;
+}
+
+.vinyl__surface {
+  fill: #24211f;
+  stroke: var(--feature-rule);
+}
+
+.vinyl__disc g,
+.vinyl__disc > path:first-of-type {
+  color: #f6e8d8;
+}
+
+.vinyl__label {
+  fill: var(--accent);
+}
+
+.vinyl__label-lines {
+  stroke: #24211f;
+}
+
+.vinyl .is-current:not(.is-soft) {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+}
+
+.subtitles__cc {
+  border: 1px solid var(--feature-rule);
+  border-radius: 0.5cqw;
+  padding: 0.45cqw 0.7cqw;
+  letter-spacing: 0;
+}
+
+.subtitles__frame {
+  position: relative;
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 0;
+  padding: 5cqw;
+  border-block: 1px solid var(--feature-rule);
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 13%, var(--bg)), var(--bg) 85%);
+}
+
+.subtitles__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+  opacity: 0.42;
+}
+
+.subtitles__captions {
+  position: relative;
+  font-size: calc(var(--size-scale) * min(var(--fit), 8cqh));
+  line-height: 1.44;
+  text-align: center;
+}
+
+.subtitles__captions p {
+  opacity: 0;
+  transform: translateY(0.3em);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.subtitles__captions p.is-lit {
+  opacity: 1;
+  transform: none;
+}
+
+.subtitles__captions p span {
+  padding: 0.07em 0.26em 0.12em;
+  background: var(--bg);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.postcard::before {
+  content: "";
+  position: absolute;
+  inset: 3cqw;
+  border: 1px solid var(--feature-rule);
+  pointer-events: none;
+}
+
+.postcard__header {
+  gap: 2cqw;
+}
+
+.postcard__postmark {
+  width: 20cqw;
+  margin-left: auto;
+  margin-right: -6cqw;
+  opacity: 0.48;
+  transform: rotate(-9deg);
+}
+
+.postcard__stamp {
+  width: min(16cqw, 16cqh);
+  transform: rotate(6deg);
+}
+
+.postcard .feature-lyrics {
+  flex: 1;
+  justify-content: center;
+  text-align: left;
+  text-wrap: pretty;
+  line-height: 1.2;
+}
+
+.card[data-font="serif"] .postcard .feature-lyrics {
+  font-style: italic;
+}
+
+.postcard .feature-lyrics__line {
+  width: 100%;
+  padding-block: 0.05em 0.22em;
+  border-bottom: 1px solid var(--feature-rule);
+}
+
+.postcard .feature-lyrics__word:not(.is-lit) {
+  opacity: 0;
+}
+
+@keyframes vinylSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Keyframes                                                           */
 /* ------------------------------------------------------------------ */

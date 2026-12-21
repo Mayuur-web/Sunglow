@@ -199,6 +199,31 @@ function StyleGlyph({ style }: { style: StyleId }) {
       </span>
     );
   }
+  if (style === "vinyl" || style === "subtitles" || style === "postcard") {
+    return (
+      <span className="glyph" aria-hidden="true">
+        <svg width="29" height="24" viewBox="0 0 29 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+          {style === "vinyl" ? (
+            <>
+              <circle cx="13" cy="12" r="9" />
+              <circle cx="13" cy="12" r="3.1" />
+              <path d="M13 5.5a6.5 6.5 0 0 0-6.5 6.5M13 18.5a6.5 6.5 0 0 0 6.5-6.5" />
+            </>
+          ) : style === "subtitles" ? (
+            <>
+              <rect x="2" y="4.5" width="24" height="15" rx="2" />
+              <path d="M7 14h7m3 0h4M10 16.5h8" />
+            </>
+          ) : (
+            <>
+              <rect x="2" y="4.5" width="24" height="15" rx="1" />
+              <path d="M6 12h8m-8 3h6m6-7h4v4h-4z" />
+            </>
+          )}
+        </svg>
+      </span>
+    );
+  }
   return (
     <span className="glyph glyph--marquee" aria-hidden="true">
       <i />

@@ -114,10 +114,13 @@ Clearing browser data removes the ability to edit.
 - Empty required fields show soft placeholders in the maker preview only.
   Save and Download stay off until Song and Line 1 have text, so saved cards
   and PNGs never include placeholders.
-- If Line 2 is empty, Line 1 is centered.
+- If Line 2 is empty, the card plays with just Line 1.
 - Tempo: slow = 700 ms, medium = 450 ms, fast = 250 ms per word. The card holds
   2 seconds at the end, then loops. Share pages play once and offer Replay.
 - Marquee loops continuously; its speed follows the tempo.
+- Vinyl spins a record while the words appear. Subtitles reveals whole lines,
+  using the tempo to set the time between captions. Postcard fades in the text
+  word by word on a stamped note.
 - Text and background colors come from fixed sets. Pairs below a 4.5:1
   contrast ratio are disabled in the maker and rejected by the API.
 
