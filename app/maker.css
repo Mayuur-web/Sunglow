@@ -131,10 +131,17 @@
 
 .maker-preview__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 10px 14px;
   margin-top: 16px;
   padding: 0 2px;
+}
+
+.maker-preview__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .maker-preview__foot .btn {
@@ -145,6 +152,7 @@
 }
 
 .maker-preview__hint {
+  flex: 1 1 170px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.45;
@@ -1173,7 +1181,8 @@
   right: 0;
   left: 0;
   display: flex;
-  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
   padding: 0 14px;
   pointer-events: none;
 }
@@ -1209,6 +1218,10 @@
   min-height: 36px;
   padding: 0 15px;
   font-size: 12.5px;
+}
+
+.share-music {
+  margin-left: auto;
 }
 
 .share-bottom {

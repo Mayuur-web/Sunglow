@@ -121,6 +121,11 @@ Clearing browser data removes the ability to edit.
 - Vinyl spins a record while the words appear. Subtitles reveals whole lines,
   using the tempo to set the time between captions. Postcard fades in the text
   word by word on a stamped note.
+- Daybreak raises the sun over rolling hills, Constellation draws a star chart,
+  and Wildflower unfurls a botanical illustration.
+- The Music button plays or pauses Quiet Hours, an original ambient loop, in
+  the gallery preview, the maker, and shared cards. It starts only on request;
+  it is not the featured song and is not included in PNG downloads.
 - Text and background colors come from fixed sets. Pairs below a 4.5:1
   contrast ratio are disabled in the maker and rejected by the API.
 
@@ -138,5 +143,5 @@ Licence texts are in `assets/fonts/`.
 ## Out of scope for v1
 
 Accounts, payments, comments, likes, public gallery, search, real lyric sync,
-audio, album art, Spotify login, admin panel, ads, full color picker, and
+song streaming, album art, Spotify login, admin panel, ads, full color picker, and
 other languages.

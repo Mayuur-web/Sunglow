@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Card } from "@/components/Card";
+import { MusicToggle } from "@/components/MusicToggle";
 import { Unavailable } from "@/components/Unavailable";
 import {
   BG_MAP,
@@ -158,16 +159,17 @@ export function ShareView({ card }: ShareViewProps) {
       />
 
       <div className="share-ui" style={style}>
-        {canEdit ? (
-          <div className="share-top">
+        <div className="share-top">
+          {canEdit ? (
             <Link
               href={`/make?edit=${encodeURIComponent(card.id)}`}
               className="share-glass share-pill share-edit"
             >
               Edit
             </Link>
-          </div>
-        ) : null}
+          ) : null}
+          <MusicToggle key={card.id} className="share-glass share-pill share-music" />
+        </div>
 
         {toast ? (
           <div className="share-glass share-toast" role="status">
