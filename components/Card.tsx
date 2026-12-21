@@ -564,6 +564,130 @@ function MarqueeView({ data, soft, active, token }: ViewProps) {
   );
 }
 
+function FeatureLyrics({ data, soft, active, words1, words2, step }:
+  Pick<ViewProps, "data" | "soft" | "active"> &
+  Pick<ReturnType<typeof useWordSequence>, "words1" | "words2" | "step">
+) {
+  const fit = Math.min(11, stackFit(Math.max(charCount(data.line1), charCount(data.line2)), data.font));
+
+  return (
+    <div className="feature-lyrics" style={{ "--fit": `${fit}cqw` } as CSSVars}>
+      {[words1, words2].map((words, index) => words.length > 0 ? (
+        <p className="feature-lyrics__line" key={index}>
+          <WordSpans
+            words={words}
+            offset={index === 0 ? 0 : words1.length}
+            litCount={step}
+            soft={index === 0 ? soft.line1 : soft.line2}
+            active={active}
+            className="feature-lyrics__word"
+          />
+        </p>
+      ) : null)}
+    </div>
+  );
+}
+
+function VinylView({ data, soft, active, loop, token }: ViewProps) {
+  const sequence = useWordSequence(data, active, loop, token);
+  const spinning = active && sequence.step < sequence.all.length;
+
+  return (
+    <div className="feature-card vinyl">
+      <div className="feature-card__body" aria-hidden="true">
+        <div className="vinyl__eyebrow"><span>Side A</span><span>33 ⅓ RPM</span></div>
+        <div className="vinyl__layout">
+          <svg
+            key={token}
+            className={`vinyl__disc${spinning ? " is-spinning" : ""}`}
+            style={{ "--spin-duration": `${TEMPO_MS[data.tempo] * 12}ms` } as CSSVars}
+            viewBox="0 0 120 120"
+            fill="none"
+          >
+            <circle cx="60" cy="60" r="59" className="vinyl__surface" />
+            <g stroke="currentColor" opacity="0.32">
+              <circle cx="60" cy="60" r="55" />
+              <circle cx="60" cy="60" r="49" />
+              <circle cx="60" cy="60" r="43" />
+              <circle cx="60" cy="60" r="36" />
+              <circle cx="60" cy="60" r="30" />
+            </g>
+            <path d="M60 9a51 51 0 0 1 42 22M60 111a51 51 0 0 1-42-22" stroke="currentColor" strokeWidth="2" opacity="0.65" />
+            <circle cx="60" cy="60" r="22" className="vinyl__label" />
+            <path d="M40 53h40M40 67h40" className="vinyl__label-lines" opacity="0.5" />
+            <circle cx="60" cy="60" r="3" className="vinyl__surface" />
+          </svg>
+          <FeatureLyrics data={data} soft={soft} active={active} {...sequence} />
+        </div>
+      </div>
+      <CardFooter data={data} soft={soft} />
+    </div>
+  );
+}
+
+function SubtitlesView({ data, soft, active, loop, token }: ViewProps) {
+  const lines = [
+    { text: data.line1, soft: soft.line1 },
+    { text: data.line2, soft: soft.line2 },
+  ].filter((line) => line.text);
+  const beat = TEMPO_MS[data.tempo];
+  const step = useSequence(
+    lines.map((_, index) => index === 0 ? beat : beat * Math.max(2, wordsOf(lines[index - 1].text).length)),
+    active,
+    loop,
+    HOLD_MS,
+    token,
+  );
+  const fit = Math.min(9, stackFit(Math.max(charCount(data.line1), charCount(data.line2)), data.font));
+
+  return (
+    <div className="feature-card subtitles">
+      <div className="feature-card__body" aria-hidden="true">
+        <div className="subtitles__eyebrow"><span>Scene 01</span><span className="subtitles__cc">CC</span></div>
+        <div className="subtitles__frame">
+          <svg className="subtitles__scene" viewBox="0 0 240 100" preserveAspectRatio="xMidYMax slice">
+            <circle cx="160" cy="44" r="25" fill="currentColor" opacity="0.44" />
+            <path d="M0 81 47 44l30 21 34-11 32 19 54-35 43 27v35H0Z" fill="currentColor" opacity="0.24" />
+            <path d="M0 100V81l55-9 27-6 58 17 44-7 56 13v11Z" fill="currentColor" opacity="0.42" />
+          </svg>
+          <div className="feature-lyrics subtitles__captions" style={{ "--fit": `${fit}cqw` } as CSSVars}>
+            {lines.map((line, index) => (
+              <p className={`feature-lyrics__line${!active || index < step ? " is-lit" : ""}${line.soft ? " is-soft" : ""}`} key={index}>
+                <span>{line.text}</span>
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+      <CardFooter data={data} soft={soft} />
+    </div>
+  );
+}
+
+function PostcardView({ data, soft, active, loop, token }: ViewProps) {
+  const sequence = useWordSequence(data, active, loop, token);
+
+  return (
+    <div className="feature-card postcard">
+      <div className="feature-card__body" aria-hidden="true">
+        <div className="postcard__header">
+          <span>Post card</span>
+          <svg className="postcard__postmark" viewBox="0 0 66 29" fill="none" stroke="currentColor" strokeWidth="1">
+            <path d="M3 9c8-7 15 7 23 0s15 7 23 0M3 14.5c8-7 15 7 23 0s15 7 23 0M3 20c8-7 15 7 23 0s15 7 23 0" />
+          </svg>
+          <svg className="postcard__stamp" viewBox="0 0 32 36" fill="none" stroke="currentColor" strokeWidth="1">
+            <rect x="1" y="1" width="30" height="34" strokeDasharray="1.8 1.2" />
+            <rect x="4" y="4" width="24" height="28" />
+            <path d="M8 22h16m-15-2a7 7 0 0 1 14 0m-11 5h8" />
+          </svg>
+        </div>
+        <FeatureLyrics data={data} soft={soft} active={active} {...sequence} />
+      </div>
+      <CardFooter data={data} soft={soft} />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Card                                                                */
 /* ------------------------------------------------------------------ */
@@ -630,6 +754,9 @@ export function Card({
       {data.style === "receipt" ? <ReceiptView {...shared} /> : null}
       {data.style === "poster" ? <PosterView {...shared} /> : null}
       {data.style === "marquee" ? <MarqueeView {...shared} /> : null}
+      {data.style === "vinyl" ? <VinylView {...shared} /> : null}
+      {data.style === "subtitles" ? <SubtitlesView {...shared} /> : null}
+      {data.style === "postcard" ? <PostcardView {...shared} /> : null}
     </div>
   );
 }

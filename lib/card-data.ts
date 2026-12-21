@@ -50,6 +50,27 @@ export const CARD_STYLES = [
     blurb: "The line glides across the card in a loop.",
     font: "sans",
   },
+  {
+    id: "vinyl",
+    name: "Vinyl",
+    index: "07",
+    blurb: "A record turns as each word comes into focus.",
+    font: "serif",
+  },
+  {
+    id: "subtitles",
+    name: "Subtitles",
+    index: "08",
+    blurb: "The lyrics appear one line at a time, like captions in a film.",
+    font: "sans",
+  },
+  {
+    id: "postcard",
+    name: "Postcard",
+    index: "09",
+    blurb: "Words fade onto a stamped note, one at a time.",
+    font: "serif",
+  },
 ] as const;
 
 export type StyleId = (typeof CARD_STYLES)[number]["id"];
@@ -377,6 +398,9 @@ const SAMPLE_PRESETS: Record<
   receipt: { textColor: "ink", bgColor: "cream", size: 100, tempo: "medium" },
   poster: { textColor: "ink", bgColor: "amber", size: 100, tempo: "medium" },
   marquee: { textColor: "cream", bgColor: "moss", size: 100, tempo: "medium" },
+  vinyl: { textColor: "rose", bgColor: "dusk", size: 100, tempo: "medium" },
+  subtitles: { textColor: "sky", bgColor: "ink", size: 100, tempo: "medium" },
+  postcard: { textColor: "cocoa", bgColor: "blush", size: 100, tempo: "medium" },
 };
 
 export function sampleCard(style: StyleId): CardData {

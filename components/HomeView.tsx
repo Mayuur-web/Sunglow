@@ -134,9 +134,9 @@ export function HomeView() {
         <div className="container">
           <div className="section-head">
             <div>
-              <p className="eyebrow">Six styles</p>
+              <p className="eyebrow">{CARD_STYLES.length} styles</p>
               <h2 id="styles-title" className="section-title">
-                One line. <em>Six moods.</em>
+                One line. <em>Different moods.</em>
               </h2>
             </div>
             <p className="section-lede">
@@ -161,7 +161,9 @@ export function HomeView() {
                 </div>
                 <div className="style-tile__meta" aria-hidden="true">
                   <span className="style-tile__name">{style.name}</span>
-                  <span className="style-tile__index">{style.index} / 06</span>
+                  <span className="style-tile__index">
+                    {style.index} / {String(CARD_STYLES.length).padStart(2, "0")}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -177,8 +179,8 @@ export function HomeView() {
           </div>
 
           <p className="styles-foot">
-            All six play the line <span>“{SAMPLE_LINE}”</span> — the same words,
-            six different feelings.
+            Every style plays the line <span>“{SAMPLE_LINE}”</span> — the same words,
+            a different feeling each time.
           </p>
         </div>
       </section>

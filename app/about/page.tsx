@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/LegalPage";
+import { CARD_STYLES } from "@/lib/card-data";
 
 export const metadata: Metadata = {
   title: "About",
@@ -26,7 +27,7 @@ export default function AboutPage() {
       <h2>What it does</h2>
       <ul>
         <li>Makes one card from a song, an optional artist, and one or two short lines.</li>
-        <li>Plays the card live in six styles: Stack, Thread, Code, Receipt, Poster, and Marquee.</li>
+        <li>Plays the card live in {CARD_STYLES.length} different styles.</li>
         <li>Gives every saved card a private link that opens on any phone.</li>
         <li>Makes a 1080 × 1350 post image or a 1080 × 1920 story image in your browser.</li>
       </ul>
