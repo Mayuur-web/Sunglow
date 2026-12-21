@@ -71,6 +71,27 @@ export const CARD_STYLES = [
     blurb: "Words fade onto a stamped note, one at a time.",
     font: "serif",
   },
+  {
+    id: "daybreak",
+    name: "Daybreak",
+    index: "10",
+    blurb: "Words rise with the sun over a quiet hillside.",
+    font: "serif",
+  },
+  {
+    id: "constellation",
+    name: "Constellation",
+    index: "11",
+    blurb: "Stars connect as the words come into view.",
+    font: "sans",
+  },
+  {
+    id: "wildflower",
+    name: "Wildflower",
+    index: "12",
+    blurb: "Words unfurl beside a hand-drawn sprig.",
+    font: "serif",
+  },
 ] as const;
 
 export type StyleId = (typeof CARD_STYLES)[number]["id"];
@@ -401,6 +422,9 @@ const SAMPLE_PRESETS: Record<
   vinyl: { textColor: "rose", bgColor: "dusk", size: 100, tempo: "medium" },
   subtitles: { textColor: "sky", bgColor: "ink", size: 100, tempo: "medium" },
   postcard: { textColor: "cocoa", bgColor: "blush", size: 100, tempo: "medium" },
+  daybreak: { textColor: "cocoa", bgColor: "blush", size: 100, tempo: "medium" },
+  constellation: { textColor: "sky", bgColor: "dusk", size: 100, tempo: "medium" },
+  wildflower: { textColor: "cream", bgColor: "moss", size: 100, tempo: "medium" },
 };
 
 export function sampleCard(style: StyleId): CardData {

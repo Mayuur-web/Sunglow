@@ -28,6 +28,7 @@ export default function AboutPage() {
       <ul>
         <li>Makes one card from a song, an optional artist, and one or two short lines.</li>
         <li>Plays the card live in {CARD_STYLES.length} different styles.</li>
+        <li>Offers a quiet instrumental loop you can turn on while viewing a card.</li>
         <li>Gives every saved card a private link that opens on any phone.</li>
         <li>Makes a 1080 × 1350 post image or a 1080 × 1920 story image in your browser.</li>
       </ul>
@@ -35,7 +36,7 @@ export default function AboutPage() {
       <h2>What it does not do</h2>
       <p>
         There are no accounts, no email lists, no comments, no likes, no public
-        gallery, and no search. Sunglow does not play audio or use album art.
+        gallery, and no search. Sunglow does not stream the featured song or use album art.
         Cards open only for people who have the link.
       </p>
 

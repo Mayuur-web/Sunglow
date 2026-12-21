@@ -15,6 +15,7 @@ import {
 } from "react";
 
 import { Card } from "@/components/Card";
+import { MusicToggle } from "@/components/MusicToggle";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
   BG_COLORS,
@@ -199,7 +200,7 @@ function StyleGlyph({ style }: { style: StyleId }) {
       </span>
     );
   }
-  if (style === "vinyl" || style === "subtitles" || style === "postcard") {
+  if (style !== "marquee") {
     return (
       <span className="glyph" aria-hidden="true">
         <svg width="29" height="24" viewBox="0 0 29 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
@@ -214,11 +215,17 @@ function StyleGlyph({ style }: { style: StyleId }) {
               <rect x="2" y="4.5" width="24" height="15" rx="2" />
               <path d="M7 14h7m3 0h4M10 16.5h8" />
             </>
-          ) : (
+          ) : style === "postcard" ? (
             <>
               <rect x="2" y="4.5" width="24" height="15" rx="1" />
               <path d="M6 12h8m-8 3h6m6-7h4v4h-4z" />
             </>
+          ) : style === "daybreak" ? (
+            <path d="M3 16c5-4 9-4 14-1s7 2 9 1M3 20h23M9 12a5.5 5.5 0 0 1 11 0m-5.5-9v2M6 7l1.5 1.5M23 7l-1.5 1.5" />
+          ) : style === "constellation" ? (
+            <path d="m4 17 7-9 6 5 8-8M4 15v4m-2-2h4m5-11v4m-2-2h4m4 3v4m-2-2h4m6-10v4m-2-2h4" />
+          ) : (
+            <path d="M6 21c7-3 10-9 12-15m-6 11c-5 0-7-3-8-7 5 0 8 2 8 7Zm3-4c2-4 5-5 9-4-1 3-4 5-9 4ZM18 6c-4 0-5-3-4-4 2-1 4 1 4 3 0-3 3-5 4-3 1 2-1 4-4 4Z" />
           )}
         </svg>
       </span>
@@ -664,15 +671,18 @@ export function Maker() {
             )}
 
             <div className="maker-preview__foot">
-              <button
-                type="button"
-                className="btn btn--quiet btn--small"
-                onClick={handlePlay}
-                disabled={loadState === "loading"}
-              >
-                <PlayIcon />
-                Play
-              </button>
+              <div className="maker-preview__controls">
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--small"
+                  onClick={handlePlay}
+                  disabled={loadState === "loading"}
+                >
+                  <PlayIcon />
+                  Play
+                </button>
+                {loadState !== "loading" ? <MusicToggle className="btn btn--quiet btn--small" /> : null}
+              </div>
               <p className="maker-preview__hint">{STYLE_MAP[draft.style].blurb}</p>
             </div>
           </section>

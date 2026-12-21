@@ -820,6 +820,10 @@ svg {
   gap: 10px;
 }
 
+.music-toggle[aria-pressed="true"] {
+  border-color: currentColor;
+}
+
 .modal-quiet {
   display: inline-flex;
   align-items: center;

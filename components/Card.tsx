@@ -688,6 +688,75 @@ function PostcardView({ data, soft, active, loop, token }: ViewProps) {
   );
 }
 
+function DaybreakView({ data, soft, active, loop, token }: ViewProps) {
+  const sequence = useWordSequence(data, active, loop, token);
+
+  return (
+    <div className="feature-card daybreak" data-revealed={!active || sequence.step > 0}>
+      <div className="feature-card__body" aria-hidden="true">
+        <div className="field-note"><span>First light</span><span>01 / AM</span></div>
+        <FeatureLyrics data={data} soft={soft} active={active} {...sequence} />
+        <svg className="daybreak__scene" viewBox="0 0 360 144" preserveAspectRatio="xMidYMax slice">
+          <circle className="daybreak__sun" cx="257" cy="68" r="37" fill="currentColor" />
+          <path d="M0 106c47-31 90-38 141-24s83 40 121 30c35-9 65-25 98-25v57H0Z" fill="var(--bg)" />
+          <path d="M0 106c47-31 90-38 141-24s83 40 121 30c35-9 65-25 98-25v57H0Z" fill="currentColor" opacity=".12" />
+          <path d="M0 128c53 6 111 5 178-14s115-28 182 0v30H0Z" fill="currentColor" opacity=".22" />
+          <path d="M0 106c47-31 90-38 141-24s83 40 121 30c35-9 65-25 98-25M0 128c53 6 111 5 178-14s115-28 182 0" fill="none" stroke="currentColor" opacity=".4" />
+        </svg>
+      </div>
+      <CardFooter data={data} soft={soft} />
+    </div>
+  );
+}
+
+const STAR_POINTS = [[24, 93], [73, 52], [139, 72], [202, 29], [264, 60], [301, 40]] as const;
+
+function ConstellationView({ data, soft, active, loop, token }: ViewProps) {
+  const sequence = useWordSequence(data, active, loop, token);
+  const revealed = active ? Math.ceil(sequence.step * STAR_POINTS.length / Math.max(1, sequence.all.length)) : STAR_POINTS.length;
+
+  return (
+    <div className="feature-card constellation">
+      <div className="feature-card__body" aria-hidden="true">
+        <div className="field-note"><span>Night sky</span><span>Chart No. 11</span></div>
+        <svg className="constellation__chart" viewBox="0 0 324 120" fill="none">
+          <path d="M10 63Q162-34 314 63M10 103Q162 8 314 103M162 10v100" stroke="currentColor" strokeDasharray="1 5" opacity=".3" />
+          {STAR_POINTS.map(([x, y], index) => (
+            <g className="constellation__point" data-lit={index < revealed} key={x}>
+              {index > 0 ? (
+                <line x1={STAR_POINTS[index - 1][0]} y1={STAR_POINTS[index - 1][1]} x2={x} y2={y} stroke="currentColor" opacity=".52" />
+              ) : null}
+              <circle cx={x} cy={y} r={index === 3 ? 4 : 2.5} fill="currentColor" />
+            </g>
+          ))}
+        </svg>
+        <FeatureLyrics data={data} soft={soft} active={active} {...sequence} />
+      </div>
+      <CardFooter data={data} soft={soft} />
+    </div>
+  );
+}
+
+function WildflowerView({ data, soft, active, loop, token }: ViewProps) {
+  const sequence = useWordSequence(data, active, loop, token);
+
+  return (
+    <div className="feature-card wildflower" data-revealed={!active || sequence.step > 0}>
+      <div className="feature-card__body" aria-hidden="true">
+        <div className="field-note"><span>Field notes</span><span>Plate XII</span></div>
+        <FeatureLyrics data={data} soft={soft} active={active} {...sequence} />
+        <svg className="wildflower__sprig" viewBox="0 0 116 153" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 149c26-29 43-64 53-107M48 113c7-24 1-42-15-57m24 38c15-10 29-14 44-13M35 132c-3-15-9-24-21-31" />
+          <path d="M47 94C27 87 21 69 23 49c17 7 28 21 24 45Zm18-8c8-18 24-24 44-20-12 15-27 22-44 20ZM32 121c-17 1-26-9-29-23 15 3 24 10 29 23Zm19-6c12-15 26-17 40-12-10 12-23 17-40 12Z" fill="currentColor" fillOpacity=".12" />
+          <path d="M70 36c-13 4-26-5-25-12 1-6 11-6 23 0-10-9-11-19-4-21 6-2 12 7 13 19 2-12 9-18 15-15 6 4 2 13-9 19 13-5 23-1 22 5-1 7-14 8-23 3 8 7 10 16 3 18-7 2-13-6-12-16-5 12-12 16-16 11-3-4 4-9 13-11Z" fill="currentColor" fillOpacity=".21" />
+          <circle cx="76" cy="29" r="4" fill="currentColor" />
+        </svg>
+      </div>
+      <CardFooter data={data} soft={soft} />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Card                                                                */
 /* ------------------------------------------------------------------ */
@@ -757,6 +826,9 @@ export function Card({
       {data.style === "vinyl" ? <VinylView {...shared} /> : null}
       {data.style === "subtitles" ? <SubtitlesView {...shared} /> : null}
       {data.style === "postcard" ? <PostcardView {...shared} /> : null}
+      {data.style === "daybreak" ? <DaybreakView {...shared} /> : null}
+      {data.style === "constellation" ? <ConstellationView {...shared} /> : null}
+      {data.style === "wildflower" ? <WildflowerView {...shared} /> : null}
     </div>
   );
 }

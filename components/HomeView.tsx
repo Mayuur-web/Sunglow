@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Card } from "@/components/Card";
+import { MusicToggle } from "@/components/MusicToggle";
 import { SunMark } from "@/components/SunMark";
 import { useModal } from "@/lib/useModal";
 import {
@@ -266,7 +267,7 @@ export function HomeView() {
             <div className="style-modal__head">
               <div>
                 <span className="style-modal__index">
-                  Style {modalStyle.index} / 06
+                  Style {modalStyle.index} / {String(CARD_STYLES.length).padStart(2, "0")}
                 </span>
                 <h2 id="style-modal-title" className="style-modal__title">
                   {modalStyle.name}
@@ -331,6 +332,7 @@ export function HomeView() {
                   </svg>
                   Replay
                 </button>
+                <MusicToggle className="modal-quiet" />
                 <Link
                   href={`/make?style=${openStyle}`}
                   className="btn btn--small"

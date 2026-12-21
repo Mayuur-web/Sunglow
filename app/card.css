@@ -37,6 +37,7 @@
   margin: auto;
   width: min(100vw, 75svh);
   height: 100svh;
+  --top-clear: calc(65px + env(safe-area-inset-top, 0px));
   --footer-space: calc(82px + env(safe-area-inset-bottom, 0px));
   --bottom-clear: calc(var(--footer-space) + 4.8cqw);
 }
@@ -875,6 +876,18 @@
   text-align: center;
 }
 
+.card--screen .poster__top {
+  top: max(7.2cqw, var(--top-clear));
+}
+
+.card--screen .poster__spark {
+  top: max(12.6cqw, calc(var(--top-clear) + 5.4cqw));
+}
+
+.card--screen .poster__center {
+  top: max(19.5cqw, calc(var(--top-clear) + 12.3cqw));
+}
+
 .poster__lines {
   display: flex;
   flex-direction: column;
@@ -1237,6 +1250,123 @@
 
 .postcard .feature-lyrics__word:not(.is-lit) {
   opacity: 0;
+}
+
+.field-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding-bottom: 2.6cqw;
+  border-bottom: 1px solid var(--feature-rule);
+  font: 500 2.5cqw/1.2 var(--font-mono), monospace;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.card--screen .feature-card__body {
+  top: max(8cqw, var(--top-clear));
+}
+
+:is(.daybreak, .constellation, .wildflower) .feature-lyrics {
+  flex: 1;
+  justify-content: center;
+}
+
+.daybreak {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--text) 9%, var(--bg)), var(--bg) 62%);
+}
+
+.daybreak .feature-lyrics {
+  text-align: center;
+}
+
+.daybreak .feature-lyrics__word {
+  display: inline-block;
+}
+
+.daybreak .feature-lyrics__word:not(.is-lit) {
+  opacity: 0;
+  transform: translateY(0.22em);
+}
+
+.daybreak__scene {
+  width: 100%;
+  height: min(35cqw, 26cqh);
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--feature-rule);
+}
+
+.daybreak__sun {
+  fill: color-mix(in srgb, var(--accent) 68%, var(--text));
+  opacity: 0.84;
+}
+
+.daybreak[data-revealed="false"] .daybreak__sun {
+  opacity: 0.22;
+  transform: translateY(24px);
+}
+
+.constellation {
+  background: radial-gradient(ellipse at 58% 24%, color-mix(in srgb, var(--text) 11%, var(--bg)), var(--bg) 72%);
+}
+
+.constellation__chart {
+  width: 100%;
+  height: min(35cqw, 24cqh);
+  flex: 0 0 auto;
+  margin-top: 3cqw;
+}
+
+.constellation__point[data-lit="false"] {
+  opacity: 0.14;
+}
+
+.constellation .feature-lyrics {
+  text-align: center;
+}
+
+.wildflower::before {
+  position: absolute;
+  inset: 3.5cqw;
+  border: 1px solid var(--feature-rule);
+  content: "";
+}
+
+.wildflower .feature-lyrics {
+  padding-inline: 3cqw 1cqw;
+  line-height: 1.13;
+  text-wrap: pretty;
+}
+
+.card[data-font="serif"] .wildflower .feature-lyrics__line:nth-child(2) {
+  font-style: italic;
+}
+
+.wildflower .feature-lyrics__word:not(.is-lit) {
+  opacity: 0;
+}
+
+.wildflower__sprig {
+  align-self: flex-end;
+  width: auto;
+  height: min(35cqw, 26cqh);
+  flex: 0 0 auto;
+  margin-right: 3cqw;
+  opacity: 0.8;
+  transform-origin: 18% 96%;
+}
+
+.wildflower[data-revealed="false"] .wildflower__sprig {
+  opacity: 0.28;
+  transform: rotate(-12deg) scale(0.85);
+}
+
+.card[data-playing="true"] .daybreak .feature-lyrics__word {
+  transition: opacity 0.34s ease, transform 0.44s ease;
+}
+
+.card[data-playing="true"] :is(.daybreak__sun, .constellation__point, .wildflower__sprig) {
+  transition: opacity 0.65s ease, transform 0.9s var(--ease-out);
 }
 
 @keyframes vinylSpin {
