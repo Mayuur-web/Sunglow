@@ -39,8 +39,8 @@ Copy `.env.example` to `.env.local` for local overrides.
 | --- | --- |
 | `TURSO_DATABASE_URL` | Production database URL, for example `libsql://your-db.turso.io` |
 | `TURSO_AUTH_TOKEN` | Token for the Turso database |
-| `NEXT_PUBLIC_SITE_URL` | Public site URL, used by static metadata such as `/about` |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Mailbox shown on the Contact page. Change the default `hello@sunglow.app` to a mailbox you own |
+| `NEXT_PUBLIC_SITE_URL` | Public site URL, used by static metadata such as `/about`, for example `https://sunglow-ashy.vercel.app` |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Mailbox shown on the Contact page; defaults to `mayurb1507@gmail.com` |
 
 If `TURSO_DATABASE_URL` is empty, Sunglow uses `file:data/sunglow.db`.
 `DATABASE_URL` and `DATABASE_AUTH_TOKEN` also work as fallbacks.

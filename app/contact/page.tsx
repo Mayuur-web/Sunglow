@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "hello@sunglow.app";
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "mayurb1507@gmail.com";
 
 export default function ContactPage() {
   return (

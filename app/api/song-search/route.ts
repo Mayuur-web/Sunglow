@@ -87,7 +87,7 @@ async function searchMusicBrainz(query: string): Promise<Suggestion[]> {
     cache: "no-store",
     headers: {
       Accept: "application/json",
-      "User-Agent": "Sunglow/1.0 (lyric card maker)",
+      "User-Agent": "Sunglow/1.0 (mayurb1507@gmail.com)",
     },
   });
   if (!response.ok) return [];
