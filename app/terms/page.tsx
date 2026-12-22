@@ -37,11 +37,22 @@ export default function TermsPage() {
         sexually explicit content. Cards that break these rules may be removed.
       </p>
 
+      <h2>The public wall</h2>
+      <p>
+        The public wall is opt-in only. Your card is never listed there unless
+        you add it. Once you add a card, anyone can see it on the public wall
+        and open its link. You can remove it from the wall in the save window,
+        or later through Edit on the same browser and device where you made it.
+        A card that is hidden leaves the wall. Sunglow stores a wall flag in the
+        card record to remember this choice.
+      </p>
+
       <h2>Reports and hiding</h2>
       <p>
         Every share page has an anonymous Report link. A card hides itself
-        after three reports. Sunglow may also hide a card or remove content
-        when needed to keep the service safe.
+        after three reports. A hidden card also leaves the public wall. Sunglow
+        may also hide a card or remove content when needed to keep the service
+        safe.
       </p>
 
       <h2>No account, no recovery</h2>

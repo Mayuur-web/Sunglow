@@ -35,9 +35,10 @@ export default function AboutPage() {
 
       <h2>What it does not do</h2>
       <p>
-        There are no accounts, no email lists, no comments, no likes, no public
-        gallery, and no search. Sunglow does not stream the featured song or use album art.
-        Cards open only for people who have the link.
+        There are no accounts, no email lists, no comments, no likes, and no
+        search. A card is never on the public wall unless its maker adds it, and
+        cards open for people who have the link. Sunglow does not stream the
+        featured song or use album art.
       </p>
 
       <div className="prose-page__note">

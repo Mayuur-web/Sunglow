@@ -37,6 +37,28 @@ function ReplayIcon() {
   );
 }
 
+function legacyCopy(text: string): boolean {
+  let area: HTMLTextAreaElement | null = null;
+  try {
+    area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "0";
+    area.style.left = "-9999px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, text.length);
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    area?.remove();
+  }
+}
+
 export function ShareView({ card }: ShareViewProps) {
   const [token, setToken] = useState(0);
   const [canEdit, setCanEdit] = useState(false);
@@ -45,6 +67,7 @@ export function ShareView({ card }: ShareViewProps) {
   const [reported, setReported] = useState(false);
   const [reportError, setReportError] = useState("");
   const [hidden, setHidden] = useState(false);
+  const [pageUrl, setPageUrl] = useState("");
   const [toast, setToast] = useState("");
   const toastTimer = useRef<number | null>(null);
   const reportButtonRef = useRef<HTMLButtonElement>(null);
@@ -71,6 +94,11 @@ export function ShareView({ card }: ShareViewProps) {
     },
     [],
   );
+
+  /* Build share links from the address in the browser bar. */
+  useEffect(() => {
+    setPageUrl(window.location.href);
+  }, [card.id]);
 
   /* Show Edit only when this browser holds the matching key. */
   useEffect(() => {
@@ -103,6 +131,22 @@ export function ShareView({ card }: ShareViewProps) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [reportOpen]);
+
+  const handleCopyLink = async () => {
+    const url = window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Link copied.");
+      return;
+    } catch {
+      // Clipboard access can be blocked; try the older copy method.
+    }
+    if (legacyCopy(url)) {
+      showToast("Link copied.");
+    } else {
+      showToast("Could not copy. Copy the link from the address bar.");
+    }
+  };
 
   const handleReport = async () => {
     if (reporting || reported) return;
@@ -224,6 +268,36 @@ export function ShareView({ card }: ShareViewProps) {
             </div>
           </div>
         ) : null}
+
+        <div className="share-links">
+          <button
+            type="button"
+            className="share-glass share-pill share-share-btn"
+            onClick={() => void handleCopyLink()}
+          >
+            Copy link
+          </button>
+          {pageUrl ? (
+            <>
+              <a
+                className="share-glass share-pill share-share-btn"
+                href={`https://wa.me/?text=${encodeURIComponent(pageUrl)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </a>
+              <a
+                className="share-glass share-pill share-share-btn"
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${card.data.song} — a lyric card on Sunglow`)}&url=${encodeURIComponent(pageUrl)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                X
+              </a>
+            </>
+          ) : null}
+        </div>
 
         <div className="share-bottom">
           <Link href="/make" className="btn btn--small share-make">

@@ -53,6 +53,7 @@ If `TURSO_DATABASE_URL` is empty, Sunglow uses `file:data/sunglow.db`.
 4. Add `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `NEXT_PUBLIC_SITE_URL`, and
    `NEXT_PUBLIC_CONTACT_EMAIL` in the Vercel project settings.
 5. Deploy. The first request creates the `cards` table if it does not exist.
+   On an older database, it also adds the `listed` column once.
 
 `next.config.ts` includes `assets/fonts/**` in the output for `/c/*/og`, so the
 link preview image route has its fonts in a serverless deploy.
@@ -68,6 +69,7 @@ CREATE TABLE IF NOT EXISTS cards (
   data TEXT NOT NULL,
   hidden INTEGER NOT NULL DEFAULT 0,
   reports INTEGER NOT NULL DEFAULT 0,
+  listed INTEGER NOT NULL DEFAULT 0,
   createdAt TEXT NOT NULL
 );
 ```
@@ -78,25 +80,42 @@ CREATE TABLE IF NOT EXISTS cards (
 - `id`: 8 random characters from `23456789abcdefghjkmnpqrstuvwxyz`
 - `editKey`: 32 random bytes, base64url (43 characters)
 - `hidden`: set to 1 when `reports` reaches 3
+- `listed`: 1 only after the owner adds the card to the public wall; default 0
 
-There is no public list, gallery, or search route.
+On first use after this change, the app runs
+`ALTER TABLE cards ADD COLUMN listed INTEGER NOT NULL DEFAULT 0` on existing
+databases. A "duplicate column" error is ignored.
+
+Cards are never listed by default. Only the opt-in public wall shows cards
+(`listed = 1` and `hidden = 0`). There is no search for cards.
 
 ## API
 
 | Route | Method | Use |
 | --- | --- | --- |
 | `/api/cards` | `POST` | Create a card. Returns `id` and `editKey` once |
-| `/api/cards/:id/edit` | `GET` | Verify `x-edit-key` header and return the card for editing |
-| `/api/cards/:id/edit` | `PUT` | Update a card with `{ editKey, data }` |
+| `/api/cards/:id/edit` | `GET` | Verify `x-edit-key` header and return the card for editing, with `listed` |
+| `/api/cards/:id/edit` | `PUT` | Update a card with `{ editKey, data }`; returns `listed` |
+| `/api/cards/:id/wall` | `POST` | Set the wall flag with `{ editKey, listed: true \| false }`; returns `{ listed }` |
 | `/api/cards/:id/report` | `POST` | Add one anonymous report; hide the card at 3 |
+| `/api/song-search?q=` | `GET` | Up to 5 song suggestions `{ title, artist }` for the maker |
 | `/c/:id/og` | `GET` | Share preview PNG (1200 × 630) |
+| `/wall` | page | Public, opt-in wall: card of the week plus up to 12 more, newest first |
 
 The share page `/c/:id` reads the card on the server. A missing card returns
 HTTP 404 with the message “This card is gone or the link is wrong.” A hidden
 card shows “This card is not available.”
 
-JSON bodies for create and edit are limited to 16 KB. Browser requests that
-send an `Origin` from another site are rejected with HTTP 403.
+JSON bodies for create, edit, and wall requests are limited to 16 KB. Browser
+requests that send an `Origin` from another site are rejected with HTTP 403.
+The wall route checks the edit key and hidden cards the same way as the edit
+route: 403 for a wrong key, 404 for a missing card, 410 for a hidden card.
+
+Song search tries the free iTunes Search API first (`limit=8`), then
+MusicBrainz as a backup if iTunes returns nothing. It removes duplicates, cuts
+title and artist at 60 characters, keeps up to 5 results, caches each query for
+1 hour, uses a 3 second timeout, and returns `{ suggestions: [] }` on any
+error. Nothing is stored.
 
 ## Editing on this device
 
@@ -104,7 +123,8 @@ After a first save, the browser stores `{ [id]: editKey }` under
 `sunglow:edit-keys:v1` in local storage. The share page asks the server to
 verify that key before it shows **Edit**. The maker then loads the card with
 `/make?edit=:id`, checks the key again, and saves changes to the same card.
-Clearing browser data removes the ability to edit.
+The same key lets the save window add the card to the public wall or remove it.
+Clearing browser data removes the ability to edit or change the wall setting.
 
 ## Card rules
 
@@ -140,8 +160,34 @@ Licence texts are in `assets/fonts/`.
 - `assets/fonts/inter-latin-*.woff` are from Fontsource, also SIL OFL, used only
   to draw the link preview image.
 
-## Out of scope for v1
+## Five more features
 
-Accounts, payments, comments, likes, public gallery, search, real lyric sync,
-song streaming, album art, Spotify login, admin panel, ads, full color picker, and
-other languages.
+1. **Today's card**: a "Today's card" section sits under the home hero. One of 8
+   sample cards in `lib/card-data.ts` is picked by UTC date, so everyone sees
+   the same card each day. It plays on a loop. "Make this card yours" opens
+   `/make` with `style`, `song`, `artist`, `line1`, and `line2` in the URL.
+   "Start blank" opens `/make?style=<style>`. The card is picked after mount so
+   server and client HTML match.
+2. **Make it yours on every style tile**: each style tile has a small "Make it
+   yours →" link to `/make?style=<id>`. Clicking the tile still opens the big
+   preview.
+3. **Public wall (opt-in)**: saving a card never lists it. In the save window,
+   the owner can add it to `/wall` or remove it. The maker sets the wall flag
+   with the edit key kept on the device. `/wall` shows up to 13 cards
+   (`listed = 1` and `hidden = 0`), newest first, with a "Card of the week"
+   picked by UTC week number. The home bar, inner page header, and footer link
+   to the wall.
+4. **Share buttons**: the save window has WhatsApp and X links next to Copy
+   link. Share pages have a small row with Copy link, WhatsApp, and X. Copy
+   link tries the clipboard first and falls back to the older copy method.
+5. **Song helper**: the maker asks `/api/song-search` about 300 ms after you
+   type 2 or more characters in the Song field and shows up to 5 suggestions.
+   Clicking one fills Song and Artist. If you open a card for edit, no
+   suggestions load. The maker also pre-fills `style`, `song`, `artist`,
+   `line1`, and `line2` from the URL on first load when there is no `edit`.
+
+## Out of scope
+
+Accounts, payments, comments, likes, a public gallery beyond the opt-in wall,
+search for cards, real lyric sync, song streaming, album art, Spotify login,
+admin panel, ads, full color picker, and other languages.

@@ -274,7 +274,7 @@ function isTextColorId(value: unknown): value is TextColorId {
  * Keep text plain: no control characters, no repeated spaces, trimmed,
  * and cut to the character limit. React escapes the text on output.
  */
-function normalizeText(value: unknown, max: number): string {
+export function normalizeText(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
   const clean = value
     .replace(/[\u0000-\u001F\u007F]/g, " ")
@@ -451,6 +451,123 @@ export const HERO_SAMPLE: CardData = {
   bgColor: "dusk",
   tempo: "medium",
 };
+
+/* Eight sample cards for the daily card on the home page. */
+export const DAILY_CARDS: CardData[] = [
+  {
+    song: "Paper Moons",
+    artist: "Ivy Shore",
+    line1: "hang your coat by the door",
+    line2: "stay for the slow part",
+    style: "stack",
+    font: "serif",
+    size: 100,
+    textColor: "ink",
+    bgColor: "cream",
+    tempo: "medium",
+  },
+  {
+    song: "Slow Comet",
+    artist: "The Junipers",
+    line1: "meet me where the road bends",
+    line2: "bring the cheap coffee",
+    style: "thread",
+    font: "sans",
+    size: 100,
+    textColor: "cream",
+    bgColor: "dusk",
+    tempo: "medium",
+  },
+  {
+    song: "Neon Kitchen",
+    artist: "Ada Lin",
+    line1: "two spoons in the sink",
+    line2: "radio on low",
+    style: "code",
+    font: "mono",
+    size: 100,
+    textColor: "sky",
+    bgColor: "ink",
+    tempo: "fast",
+  },
+  {
+    song: "Corner Store",
+    artist: "Milo Hart",
+    line1: "your name in my notebook",
+    line2: "",
+    style: "receipt",
+    font: "mono",
+    size: 100,
+    textColor: "ink",
+    bgColor: "cream",
+    tempo: "medium",
+  },
+  {
+    song: "Sunday Static",
+    artist: "The Low Tides",
+    line1: "turn it up",
+    line2: "we are almost home",
+    style: "poster",
+    font: "serif",
+    size: 100,
+    textColor: "ink",
+    bgColor: "amber",
+    tempo: "medium",
+  },
+  {
+    song: "Blue Hour Bus",
+    artist: "Nia Rowan",
+    line1: "keep the window cracked",
+    line2: "let the night come in",
+    style: "marquee",
+    font: "sans",
+    size: 100,
+    textColor: "cream",
+    bgColor: "moss",
+    tempo: "medium",
+  },
+  {
+    song: "Velvet Morning",
+    artist: "June & The Pines",
+    line1: "coffee going cold",
+    line2: "your laugh in the hallway",
+    style: "vinyl",
+    font: "serif",
+    size: 100,
+    textColor: "rose",
+    bgColor: "dusk",
+    tempo: "slow",
+  },
+  {
+    song: "First Light",
+    artist: "Wren & Oak",
+    line1: "the kettle starts to sing",
+    line2: "morning finds us here",
+    style: "daybreak",
+    font: "serif",
+    size: 100,
+    textColor: "cocoa",
+    bgColor: "blush",
+    tempo: "medium",
+  },
+];
+
+/** Whole days since 1970-01-01 in UTC. */
+export function utcDayNumber(now: Date = new Date()): number {
+  return Math.floor(now.getTime() / 86_400_000);
+}
+
+/** The same sample card for everyone on the same UTC date. */
+export function dailyCard(now: Date = new Date()): CardData {
+  const day = utcDayNumber(now);
+  const index = ((day % DAILY_CARDS.length) + DAILY_CARDS.length) % DAILY_CARDS.length;
+  return DAILY_CARDS[index];
+}
+
+/** Whole weeks since 1970-01-01 in UTC. */
+export function utcWeekNumber(now: Date = new Date()): number {
+  return Math.floor(utcDayNumber(now) / 7);
+}
 
 export function defaultFontForStyle(style: StyleId): FontId {
   return STYLE_MAP[style].font;

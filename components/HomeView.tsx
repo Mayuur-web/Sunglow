@@ -12,7 +12,9 @@ import {
   HERO_SAMPLE,
   SAMPLE_LINE,
   STYLE_MAP,
+  dailyCard,
   sampleCard,
+  type CardData,
   type StyleId,
 } from "@/lib/card-data";
 
@@ -49,12 +51,29 @@ const FAQS = [
   },
 ];
 
+function makerHref(card: CardData): string {
+  const params = new URLSearchParams({
+    style: card.style,
+    song: card.song,
+    artist: card.artist,
+    line1: card.line1,
+    line2: card.line2,
+  });
+  return `/make?${params.toString()}`;
+}
+
 export function HomeView() {
+  const [daily, setDaily] = useState<CardData | null>(null);
   const [openStyle, setOpenStyle] = useState<StyleId | null>(null);
   const [modalToken, setModalToken] = useState(0);
   const [tilesInView, setTilesInView] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+
+  /* Pick the daily card after mount so server and client HTML match. */
+  useEffect(() => {
+    setDaily(dailyCard());
+  }, []);
 
   useEffect(() => {
     const node = gridRef.current;
@@ -131,6 +150,57 @@ export function HomeView() {
         </div>
       </section>
 
+      <section className="daily-section" aria-labelledby="daily-title">
+        <div className="container daily-grid">
+          <div className="daily-copy">
+            <p className="eyebrow">
+              <span className="eyebrow__dot" aria-hidden="true" />
+              Today&apos;s card
+            </p>
+            <h2 id="daily-title" className="section-title">
+              One card, <em>every day.</em>
+            </h2>
+            <p className="section-lede daily-lede">
+              A new sample card plays here each day. Everyone sees the same one.
+            </p>
+            {daily ? (
+              <>
+                <p className="daily-meta">
+                  <span>{STYLE_MAP[daily.style].name}</span>
+                  <span className="daily-meta__sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>
+                    {daily.song}
+                    {daily.artist ? ` — ${daily.artist}` : ""}
+                  </span>
+                </p>
+                <div className="daily-actions">
+                  <Link href={makerHref(daily)} className="btn">
+                    Make this card yours{" "}
+                    <span className="btn__arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </Link>
+                  <Link href={`/make?style=${daily.style}`} className="link-quiet">
+                    Start blank
+                  </Link>
+                </div>
+              </>
+            ) : null}
+          </div>
+          <div className="daily-stage">
+            <div className="card-frame daily-frame">
+              {daily ? (
+                <Card data={daily} playing loop />
+              ) : (
+                <div className="daily-placeholder" aria-hidden="true" />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="styles" className="styles-section" aria-labelledby="styles-title">
         <div className="container">
           <div className="section-head">
@@ -166,6 +236,12 @@ export function HomeView() {
                     {style.index} / {String(CARD_STYLES.length).padStart(2, "0")}
                   </span>
                 </div>
+                <Link
+                  href={`/make?style=${style.id}`}
+                  className="style-tile__make"
+                >
+                  Make it yours <span aria-hidden="true">→</span>
+                </Link>
                 <button
                   type="button"
                   className="style-tile__hit"

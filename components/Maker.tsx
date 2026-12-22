@@ -41,6 +41,7 @@ import {
   isContrastOk,
   isStyleId,
   luminance,
+  normalizeText,
   parseCardData,
   previewCard,
   type BgColorId,
@@ -159,6 +160,147 @@ function TextField({
   );
 }
 
+interface SongSuggestion {
+  title: string;
+  artist: string;
+}
+
+function SongField({
+  value,
+  onChange,
+  onPick,
+  enabled,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onPick: (title: string, artist: string) => void;
+  enabled: boolean;
+}) {
+  const [suggestions, setSuggestions] = useState<SongSuggestion[]>([]);
+  const [open, setOpen] = useState(false);
+  const pickedRef = useRef<string | null>(null);
+  const typingRef = useRef(false);
+  const count = charCount(value);
+
+  useEffect(() => {
+    const query = value.trim();
+    if (!enabled || !typingRef.current || query.length < 2 || pickedRef.current === value) {
+      setSuggestions([]);
+      setOpen(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/song-search?q=${encodeURIComponent(query)}`, {
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          if (!response.ok) return { suggestions: [] };
+          return response.json().catch(() => ({ suggestions: [] }));
+        })
+        .then((body: unknown) => {
+          if (controller.signal.aborted) return;
+          const raw =
+            body && typeof body === "object" && "suggestions" in body
+              ? (body as { suggestions?: unknown }).suggestions
+              : [];
+          const list = Array.isArray(raw)
+            ? raw
+                .filter((item): item is SongSuggestion => {
+                  if (!item || typeof item !== "object") return false;
+                  const row = item as Record<string, unknown>;
+                  return typeof row.title === "string" && typeof row.artist === "string";
+                })
+                .slice(0, 5)
+            : [];
+          setSuggestions(list);
+          setOpen(list.length > 0);
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          setSuggestions([]);
+          setOpen(false);
+        });
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [value, enabled]);
+
+  const pick = (item: SongSuggestion) => {
+    pickedRef.current = item.title;
+    typingRef.current = false;
+    setSuggestions([]);
+    setOpen(false);
+    onPick(item.title, item.artist);
+  };
+
+  return (
+    <div className="field song-field">
+      <div className="field__top">
+        <label htmlFor="song">Song</label>
+        <span className={`field__count${count >= LIMITS.song ? " is-full" : ""}`} aria-hidden="true">
+          {count}/{LIMITS.song}
+        </span>
+      </div>
+      <input
+        id="song"
+        className="field__input"
+        type="text"
+        value={value}
+        onChange={(event) => {
+          const next = event.target.value.replace(/[\r\n]+/g, " ").slice(0, LIMITS.song);
+          if (next !== pickedRef.current) pickedRef.current = null;
+          typingRef.current = true;
+          onChange(next);
+        }}
+        placeholder="e.g. Golden Hour"
+        maxLength={LIMITS.song}
+        autoComplete="off"
+        autoCorrect="off"
+        enterKeyHint="next"
+        aria-required="true"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls="song-suggestions"
+        onBlur={() => setOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+      />
+      {open && suggestions.length > 0 ? (
+        <ul
+          id="song-suggestions"
+          className="song-suggest"
+          role="listbox"
+          aria-label="Song suggestions"
+        >
+          {suggestions.map((item, index) => (
+            <li key={`${item.title}-${item.artist}-${index}`} role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected="false"
+                className="song-suggest__btn"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => pick(item)}
+              >
+                <span className="song-suggest__title">{item.title}</span>
+                {item.artist ? (
+                  <span className="song-suggest__artist">{item.artist}</span>
+                ) : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 function StyleGlyph({ style }: { style: StyleId }) {
   if (style === "stack") {
     return (
@@ -247,16 +389,8 @@ function StyleGlyph({ style }: { style: StyleId }) {
 export function Maker() {
   const searchParams = useSearchParams();
   const editParam = searchParams.get("edit");
-  const styleParam = searchParams.get("style");
 
-  const [draft, setDraft] = useState<CardData>(() => {
-    const base: CardData = { ...DEFAULT_CARD };
-    if (isStyleId(styleParam)) {
-      base.style = styleParam;
-      base.font = defaultFontForStyle(styleParam);
-    }
-    return base;
-  });
+  const [draft, setDraft] = useState<CardData>(() => ({ ...DEFAULT_CARD }));
   const [token, setToken] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editKey, setEditKey] = useState<string | null>(null);
@@ -267,6 +401,9 @@ export function Maker() {
   const [saveState, setSaveState] = useState<"idle" | "saving">("idle");
   const [saveError, setSaveError] = useState("");
   const [savedCard, setSavedCard] = useState<SavedCard | null>(null);
+  const [listed, setListed] = useState(false);
+  const [wallBusy, setWallBusy] = useState(false);
+  const [wallError, setWallError] = useState("");
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const [downloadOpen, setDownloadOpen] = useState(false);
@@ -278,6 +415,7 @@ export function Maker() {
   const urlInputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<HTMLElement>(null);
   const lastTextKey = useRef<string | null>(null);
+  const queryApplied = useRef(false);
   const copyTimer = useRef<number | null>(null);
   const savedDialogRef = useRef<HTMLDivElement>(null);
   const downloadDialogRef = useRef<HTMLDivElement>(null);
@@ -291,6 +429,7 @@ export function Maker() {
     if (!editParam) {
       setEditingId(null);
       setEditKey(null);
+      setListed(false);
       setLoadState("ready");
       setLoadError("");
       return;
@@ -304,6 +443,7 @@ export function Maker() {
     if (!key) {
       setEditingId(null);
       setEditKey(null);
+      setListed(false);
       setLoadState("error");
       setLoadError("You can only edit a card on the device where you made it.");
       return;
@@ -322,11 +462,13 @@ export function Maker() {
           setDraft(loaded);
           setEditingId(editParam);
           setEditKey(key);
+          setListed(body.card.listed === true);
           setLoadState("ready");
           setToken((value) => value + 1);
         } else {
           setEditingId(null);
           setEditKey(null);
+          setListed(false);
           setLoadState("error");
           setLoadError(
             typeof body?.error === "string"
@@ -339,6 +481,7 @@ export function Maker() {
         if (cancelled) return;
         setEditingId(null);
         setEditKey(null);
+        setListed(false);
         setLoadState("error");
         setLoadError("Could not open this card. Check your connection and try again.");
       });
@@ -347,6 +490,26 @@ export function Maker() {
       cancelled = true;
     };
   }, [editParam]);
+
+  /* ----- Fill from query params on first load (new card only) ----- */
+  useEffect(() => {
+    if (queryApplied.current) return;
+    queryApplied.current = true;
+    if (editParam) return;
+
+    const next: CardData = { ...DEFAULT_CARD };
+    const style = searchParams.get("style");
+    if (isStyleId(style)) {
+      next.style = style;
+      next.font = defaultFontForStyle(style);
+    }
+    next.song = normalizeText(searchParams.get("song"), LIMITS.song);
+    next.artist = normalizeText(searchParams.get("artist"), LIMITS.artist);
+    next.line1 = normalizeText(searchParams.get("line1"), LIMITS.line1);
+    next.line2 = normalizeText(searchParams.get("line2"), LIMITS.line2);
+    lastTextKey.current = textKeyOf(next);
+    setDraft(next);
+  }, [editParam, searchParams]);
 
   /* ----- Restart preview after text stops changing ----- */
   const textKey = `${draft.song}\u0001${draft.artist}\u0001${draft.line1}\u0001${draft.line2}`;
@@ -374,6 +537,8 @@ export function Maker() {
   useEffect(() => {
     setCopied(false);
     setCopyError("");
+    setWallBusy(false);
+    setWallError("");
   }, [savedCard]);
 
   const preview = useMemo(() => previewCard(draft), [draft]);
@@ -415,6 +580,9 @@ export function Maker() {
     setDraft({ ...DEFAULT_CARD });
     setEditingId(null);
     setEditKey(null);
+    setListed(false);
+    setWallError("");
+    setWallBusy(false);
     setLoadState("ready");
     setLoadError("");
     setSaveError("");
@@ -462,6 +630,9 @@ export function Maker() {
           url: `${window.location.origin}/c/${editingId}`,
           updated: true,
         });
+        if (typeof body?.card?.listed === "boolean") {
+          setListed(body.card.listed);
+        }
         setSaveState("idle");
         return;
       }
@@ -487,6 +658,7 @@ export function Maker() {
       rememberEditKey(id, key);
       setEditingId(id);
       setEditKey(key);
+      setListed(false);
       window.history.replaceState(null, "", `/make?edit=${id}`);
       setSavedCard({
         id,
@@ -553,6 +725,40 @@ export function Maker() {
       line1Ref.current?.focus({ preventScroll: true });
       line1Ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 90);
+  };
+
+  const handleWallToggle = async () => {
+    if (!savedCard || wallBusy) return;
+    const key = editKey ?? getEditKey(savedCard.id);
+    if (!key) {
+      setWallError("This device cannot edit this card.");
+      return;
+    }
+    setWallBusy(true);
+    setWallError("");
+    try {
+      const nextListed = !listed;
+      const response = await fetch(`/api/cards/${encodeURIComponent(savedCard.id)}/wall`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ editKey: key, listed: nextListed }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setWallError(
+          typeof body?.error === "string"
+            ? body.error
+            : "Could not change the wall setting. Please try again.",
+        );
+        setWallBusy(false);
+        return;
+      }
+      setListed(body?.listed === true);
+      setWallBusy(false);
+    } catch {
+      setWallError("Could not change the wall setting. Check your connection and try again.");
+      setWallBusy(false);
+    }
   };
 
   const openDownloadDialog = () => {
@@ -713,12 +919,13 @@ export function Maker() {
               ) : null}
 
               <div className="field-row">
-                <TextField
-                  id="song"
-                  label="Song"
+                <SongField
                   value={draft.song}
                   onChange={(value) => update("song", value)}
-                  placeholder="e.g. Golden Hour"
+                  onPick={(title, artist) =>
+                    setDraft((previous) => ({ ...previous, song: title, artist }))
+                  }
+                  enabled={!editingId && loadState === "ready"}
                 />
                 <TextField
                   id="artist"
@@ -1059,6 +1266,51 @@ export function Maker() {
                 {copyError}
               </p>
             ) : null}
+
+            <div className="dialog__share">
+              <a
+                className="btn btn--quiet btn--small"
+                href={`https://wa.me/?text=${encodeURIComponent(savedCard.url)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                WhatsApp
+              </a>
+              <a
+                className="btn btn--quiet btn--small"
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("A lyric card on Sunglow")}&url=${encodeURIComponent(savedCard.url)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                X
+              </a>
+            </div>
+
+            <div className="wall-toggle">
+              <h3 className="wall-toggle__title">Public wall</h3>
+              <p className="wall-toggle__copy">
+                Add this card to the public wall so anyone can see it on the Wall
+                page. You can remove it here at any time.
+              </p>
+              {wallError ? (
+                <p className="dialog__error" role="alert">
+                  {wallError}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn--quiet btn--small wall-toggle__btn"
+                onClick={() => void handleWallToggle()}
+                disabled={wallBusy}
+                aria-pressed={listed}
+              >
+                {wallBusy
+                  ? "Saving…"
+                  : listed
+                    ? "Remove from wall"
+                    : "Add to the public wall"}
+              </button>
+            </div>
 
             <div className="saved-actions">
               <button

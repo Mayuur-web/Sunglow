@@ -38,7 +38,7 @@
   width: min(100vw, 75svh);
   height: 100svh;
   --top-clear: calc(65px + env(safe-area-inset-top, 0px));
-  --footer-space: calc(82px + env(safe-area-inset-bottom, 0px));
+  --footer-space: calc(112px + env(safe-area-inset-bottom, 0px));
   --bottom-clear: calc(var(--footer-space) + 4.8cqw);
 }
 
@@ -1465,7 +1465,7 @@
 
 @media (max-height: 560px) {
   .card--screen {
-    --footer-space: calc(68px + env(safe-area-inset-bottom, 0px));
+    --footer-space: calc(112px + env(safe-area-inset-bottom, 0px));
   }
 
   .card--screen .marquee__rows {

@@ -22,15 +22,18 @@ export default function PrivacyPage() {
         <li>Sunglow does not use advertising, tracking pixels, or analytics.</li>
         <li>Your edit key stays in this browser. Other people never see it.</li>
         <li>A card can be opened by anyone who has its link.</li>
+        <li>A card is never on the public wall unless you add it. You can remove it at any time.</li>
+        <li>Once a card is on the wall, anyone can see it. Hidden cards leave the wall.</li>
       </ul>
 
       <h2>What a card stores</h2>
       <p>
         When you save a card, Sunglow stores the card text (song, artist, and
         your one or two lines), the chosen style and colors, a random card ID,
-        a random edit key, a report count, a hidden flag, and the date it was
-        made. That is the whole card record. There is no public list and no
-        search.
+        a random edit key, a report count, a hidden flag, a wall flag, and the
+        date it was made. The wall flag is off by default. That is the whole
+        card record. Cards are not listed anywhere unless you add one to the
+        public wall. There is no search.
       </p>
 
       <h2>What stays on your device</h2>
@@ -45,9 +48,20 @@ export default function PrivacyPage() {
       <h2>Who can see a card</h2>
       <p>
         Anyone with the card link can open it. The link is not listed anywhere
-        on Sunglow, and share pages ask search engines not to index them. When
-        a link is pasted into a chat or social app, that app may fetch the
-        card&apos;s title, description, and preview image to build a link card.
+        on Sunglow unless you add the card to the public wall, and share pages
+        ask search engines not to index them. When a link is pasted into a chat
+        or social app, that app may fetch the card&apos;s title, description, and
+        preview image to build a link card.
+      </p>
+
+      <h2>The public wall</h2>
+      <p>
+        The public wall at <Link href="/wall">/wall</Link> is opt-in only. A
+        card stays off it by default. When you add a card, its text, style, and
+        colors are shown on the wall for anyone to see. You can remove it in the
+        save window, or later through Edit on the same browser and device where
+        you made it. When a card is hidden, it leaves the wall. The card record
+        stores a wall flag to remember this choice.
       </p>
 
       <h2>Reports</h2>
@@ -55,6 +69,7 @@ export default function PrivacyPage() {
         The Report link on a share page is anonymous. A report adds one to the
         card&apos;s report count. When the count reaches three, the card is
         hidden and its link shows only &ldquo;This card is not available.&rdquo;
+        A hidden card also leaves the public wall.
       </p>
 
       <h2>Hosting and logs</h2>

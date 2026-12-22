@@ -19,6 +19,13 @@ interface PublicCard {
 
 interface EditableCard extends PublicCard {
   reports: number;
+  listed: boolean;
+}
+
+interface WallCard {
+  id: string;
+  data: CardData;
+  createdAt: string;
 }
 
 type LookupResult =
@@ -35,6 +42,12 @@ type EditLookupResult =
 type ReportResult =
   | { status: "ok"; hidden: boolean }
   | { status: "missing" };
+
+type WallResult =
+  | { status: "ok"; listed: boolean }
+  | { status: "missing" }
+  | { status: "hidden" }
+  | { status: "forbidden" };
 
 const ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
 const ID_LENGTH = 8;
@@ -94,9 +107,18 @@ async function ensureSchema(client: Client): Promise<void> {
       data TEXT NOT NULL,
       hidden INTEGER NOT NULL DEFAULT 0,
       reports INTEGER NOT NULL DEFAULT 0,
+      listed INTEGER NOT NULL DEFAULT 0,
       createdAt TEXT NOT NULL
     )
   `);
+  // Add the wall column to older databases. Ignore "duplicate column".
+  try {
+    await client.execute(
+      "ALTER TABLE cards ADD COLUMN listed INTEGER NOT NULL DEFAULT 0",
+    );
+  } catch (error) {
+    if (!/duplicate column/i.test(String(error))) throw error;
+  }
 }
 
 function makeId(): string {
@@ -146,7 +168,7 @@ export async function createCard(
     const id = makeId();
     try {
       await client.execute({
-        sql: "INSERT INTO cards (id, editKey, data, hidden, reports, createdAt) VALUES (?, ?, ?, 0, 0, ?)",
+        sql: "INSERT INTO cards (id, editKey, data, hidden, reports, listed, createdAt) VALUES (?, ?, ?, 0, 0, 0, ?)",
         args: [id, editKey, payload, createdAt],
       });
       return { id, editKey, createdAt };
@@ -196,7 +218,7 @@ export async function getCardForEdit(
   await ready;
 
   const result = await client.execute({
-    sql: "SELECT id, editKey, data, hidden, reports, createdAt FROM cards WHERE id = ? LIMIT 1",
+    sql: "SELECT id, editKey, data, hidden, reports, listed, createdAt FROM cards WHERE id = ? LIMIT 1",
     args: [id],
   });
   const row = result.rows[0];
@@ -214,6 +236,7 @@ export async function getCardForEdit(
       data,
       createdAt: readText(row.createdAt),
       reports: Number(row.reports) || 0,
+      listed: Number(row.listed) === 1,
     },
   };
 }
@@ -241,6 +264,52 @@ export async function updateCard(
     status: "ok",
     card: { ...found.card, data },
   };
+}
+
+export async function setCardListed(
+  id: string,
+  editKey: string,
+  listed: boolean,
+): Promise<WallResult> {
+  const found = await getCardForEdit(id, editKey);
+  if (found.status !== "ok") return found;
+
+  const { client, ready } = getState();
+  await ready;
+  const result = await client.execute({
+    sql: "UPDATE cards SET listed = ? WHERE id = ? AND editKey = ? AND hidden = 0",
+    args: [listed ? 1 : 0, id, editKey],
+  });
+
+  if (result.rowsAffected === 0) {
+    const again = await getCardForEdit(id, editKey);
+    if (again.status !== "ok") return again;
+    return { status: "ok", listed: again.card.listed };
+  }
+
+  return { status: "ok", listed };
+}
+
+export async function getWallCards(): Promise<WallCard[]> {
+  const { client, ready } = getState();
+  await ready;
+
+  const result = await client.execute({
+    sql: `SELECT id, data, createdAt FROM cards
+          WHERE listed = 1 AND hidden = 0
+          ORDER BY createdAt DESC, id DESC
+          LIMIT 13`,
+    args: [],
+  });
+
+  const cards: WallCard[] = [];
+  for (const row of result.rows) {
+    const id = readText(row.id);
+    const data = parseStoredData(row.data);
+    if (!isCardId(id) || !data) continue;
+    cards.push({ id, data, createdAt: readText(row.createdAt) });
+  }
+  return cards;
 }
 
 export async function reportCard(id: string): Promise<ReportResult> {

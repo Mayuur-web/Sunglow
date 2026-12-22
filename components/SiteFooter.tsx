@@ -13,6 +13,7 @@ export function SiteFooter() {
             <p>Small cards for the lines you keep.</p>
           </div>
           <nav className="site-footer__links" aria-label="Footer">
+            <Link href="/wall">Wall</Link>
             <Link href="/about">About</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

@@ -23,6 +23,9 @@ export function SiteHeader({ variant = "page" }: SiteHeaderProps) {
             <a href="#faq" className="site-nav__link">
               FAQ
             </a>
+            <Link href="/wall" className="site-nav__link">
+              Wall
+            </Link>
             <Link href="/make" className="btn btn--small">
               Make a lyric card
             </Link>
@@ -37,13 +40,21 @@ export function SiteHeader({ variant = "page" }: SiteHeaderProps) {
             <a href="/#styles" className="site-nav__link site-nav__link--wide">
               Styles
             </a>
+            <Link href="/wall" className="site-nav__link">
+              Wall
+            </Link>
           </nav>
         ) : null}
 
         {variant === "page" ? (
-          <Link href="/make" className="btn btn--small">
-            Make a lyric card
-          </Link>
+          <nav className="site-nav" aria-label="Main">
+            <Link href="/wall" className="site-nav__link">
+              Wall
+            </Link>
+            <Link href="/make" className="btn btn--small">
+              Make a lyric card
+            </Link>
+          </nav>
         ) : null}
       </div>
     </header>
